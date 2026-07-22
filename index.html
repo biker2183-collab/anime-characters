@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnimeVerse — Character Gallery</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* ========== RESET & BASE ========== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0b0a0f;
+            --bg-secondary: #14121a;
+            --bg-card: #1c1924;
+            --bg-card-hover: #26222f;
+            --text-primary: #f0edf5;
+            --text-secondary: #a8a2b8;
+            --text-muted: #6b657a;
+            --accent: #c084fc;
+            --accent-glow: rgba(192, 132, 252, 0.25);
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --radius: 18px;
+            --radius-sm: 10px;
+            --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0 24px;
+        }
+
+        /* subtle grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+
+        /* ========== LAYOUT ========== */
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 40px 0 80px;
+        }
+
+        /* ========== HEADER / NAV ========== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0 32px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+            filter: drop-shadow(0 0 12px var(--accent-glow));
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #c084fc, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links .btn-nav {
+            background: var(--accent);
+            color: #0b0a0f !important;
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .nav-links .btn-nav::after {
+            display: none;
+        }
+        .nav-links .btn-nav:hover {
+            background: #a855f7;
+            transform: scale(1.04);
+            box-shadow: 0 0 28px var(--accent-glow);
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            text-align: center;
+            padding: 20px 0 56px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(192, 132, 252, 0.10);
+            border: 1px solid rgba(192, 132, 252, 0.18);
+            padding: 6px 18px 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.3px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero-badge i {
+            font-size: 0.7rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.6rem, 8vw, 4.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, #c084fc, #8b5cf6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            max-width: 600px;
+            margin: 0 auto 32px;
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .hero-stats .stat {
+            text-align: center;
+        }
+
+        .hero-stats .stat .number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .hero-stats .stat .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ========== FILTER BAR ========== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 40px;
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .filter-bar .filter-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-bar .filter-label i {
+            color: var(--accent);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            background: rgba(192, 132, 252, 0.08);
+            color: var(--text-primary);
+            border-color: rgba(192, 132, 252, 0.3);
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: #0b0a0f;
+            border-color: var(--accent);
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 50px;
+            padding: 4px 4px 4px 18px;
+            transition: var(--transition);
+        }
+
+        .search-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            padding: 8px 0;
+            width: 160px;
+            font-family: inherit;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box button {
+            background: var(--accent);
+            border: none;
+            color: #0b0a0f;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-box button:hover {
+            background: #a855f7;
+            transform: scale(1.05);
+        }
+
+        /* ========== CHARACTER GRID ========== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 28px;
+            margin-top: 8px;
+        }
+
+        /* ========== CHARACTER CARD ========== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            transition: var(--transition);
+            cursor: default;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(192, 132, 252, 0.25);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px var(--accent-glow);
+            background: var(--bg-card-hover);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.2rem;
+            color: var(--text-muted);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card-image .char-emoji {
+            font-size: 5rem;
+            filter: grayscale(0.2) drop-shadow(0 4px 20px rgba(0, 0, 0, 0.4));
+            transition: var(--transition);
+        }
+
+        .card:hover .char-emoji {
+            transform: scale(1.08) rotate(-2deg);
+        }
+
+        /* subtle gradient overlay on image */
+        .card-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 60%, rgba(11, 10, 15, 0.7) 100%);
+            pointer-events: none;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(11, 10, 15, 0.75);
+            backdrop-filter: blur(10px);
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            z-index: 2;
+        }
+
+        .card-badge.anime {
+            color: #f472b6;
+        }
+        .card-badge.manga {
+            color: #60a5fa;
+        }
+        .card-badge.game {
+            color: #34d399;
+        }
+
+        .card-body {
+            padding: 20px 22px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-body .name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body .name .title-tag {
+            font-size: 0.6rem;
+            font-weight: 600;
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--accent);
+            padding: 0 10px;
+            border-radius: 50px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .card-body .series {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .card-body .series i {
+            margin-right: 6px;
+            font-size: 0.7rem;
+            color: var(--accent);
+        }
+
+        .card-body .description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            flex: 1;
+            margin-bottom: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 14px;
+        }
+
+        .card-footer .tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .card-footer .tags span {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 2px 12px;
+            border-radius: 50px;
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .card-footer .fav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .card-footer .fav-btn:hover {
+            color: #f472b6;
+            background: rgba(244, 114, 182, 0.08);
+        }
+
+        .card-footer .fav-btn.liked {
+            color: #f472b6;
+        }
+
+        /* ========== EMPTY STATE ========== */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3.6rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+        .empty-state h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .empty-state p {
+            max-width: 360px;
+            margin: 8px auto 0;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            margin-top: 72px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer .socials {
+            display: flex;
+            gap: 18px;
+        }
+
+        .footer .socials a {
+            color: var(--text-muted);
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .footer .socials a:hover {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 820px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+            .nav-links {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .hero-stats {
+                gap: 28px;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box input {
+                width: 100%;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0 16px;
+            }
+            .container {
+                padding: 20px 0 40px;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .hero-stats {
+                gap: 20px;
+            }
+            .hero-stats .stat .number {
+                font-size: 1.4rem;
+            }
+            .footer {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <a href="#" class="logo">
+                <i class="fas fa-crown"></i>
+                <span>AnimeVerse</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Characters</a></li>
+                <li><a href="#">Anime</a></li>
+                <li><a href="#">Manga</a></li>
+                <li><a href="#" class="btn-nav"><i class="fas fa-user-plus" style="margin-right:6px;"></i>Join</a></li>
+            </ul>
+        </header>
+
+        <!-- ===== HERO ===== -->
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fas fa-sparkles"></i>
+                Spring 2026 · New Characters
+            </div>
+            <h1>
+                Discover <br class="hide-mobile" />
+                <span class="highlight">Iconic Anime</span> Characters
+            </h1>
+            <p>
+                Explore a handpicked collection of legendary heroes, villains,
+                and sidekicks from the most beloved series.
+            </p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="number" id="charCount">0</span>
+                    <span class="label">Characters</span>
+                </div>
+                <div class="stat">
+                    <span class="number">12+</span>
+                    <span class="label">Series</span>
+                </div>
+                <div class="stat">
+                    <span class="number">4.9</span>
+                    <span class="label">Avg. Rating</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FILTER BAR ===== -->
+        <div class="filter-bar">
+            <div class="filter-label">
+                <i class="fas fa-sliders-h"></i> Filter
+            </div>
+            <div class="filter-group" id="filterGroup">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="shonen">Shonen</button>
+                <button class="filter-btn" data-filter="seinen">Seinen</button>
+                <button class="filter-btn" data-filter="fantasy">Fantasy</button>
+                <button class="filter-btn" data-filter="sci-fi">Sci-Fi</button>
+                <button class="filter-btn" data-filter="slice-of-life">Slice of Life</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search characters..." />
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+
+        <!-- ===== GRID ===== -->
+        <div class="grid" id="characterGrid">
+            <!-- Cards injected by JS -->
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <span>&copy; 2026 AnimeVerse — built with <i class="fas fa-heart" style="color:#f472b6;font-size:0.8rem;"></i></span>
+            <div class="socials">
+                <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // ============================================================
+        //  DATA
+        // ============================================================
+        const characters = [{
+            id: 1,
+            name: 'Naruto Uzumaki',
+            series: 'Naruto: Shippuden',
+            emoji: '🍥',
+            description: 'The hyperactive knucklehead ninja with a heart of gold and the Nine-Tails sealed within.',
+            tags: ['Shonen', 'Ninja', 'Adventure'],
+            category: 'shonen',
+            badge: 'anime',
+            title: 'Hokage'
+        }, {
+            id: 2,
+            name: 'Guts',
+            series: 'Berserk',
+            emoji: '⚔️',
+            description: 'The Black Swordsman, a lone mercenary cursed with a brand that draws demonic forces.',
+            tags: ['Seinen', 'Dark Fantasy', 'Tragic'],
+            category: 'seinen',
+            badge: 'manga',
+            title: 'Struggler'
+        }, {
+            id: 3,
+            name: 'Frieren',
+            series: 'Frieren: Beyond Journey\'s End',
+            emoji: '🧙',
+            description: 'An elf mage who outlives her adventuring party, now on a new journey to understand humanity.',
+            tags: ['Fantasy', 'Slice of Life', 'Adventure'],
+            category: 'fantasy',
+            badge: 'anime',
+            title: 'Mage'
+        }, {
+            id: 4,
+            name: 'Spike Spiegel',
+            series: 'Cowboy Bebop',
+            emoji: '🕶️',
+            description: 'A laid-back bounty hunter with a dark past, drifting through space in the Bebop.',
+            tags: ['Sci-Fi', 'Noir', 'Action'],
+            category: 'sci-fi',
+            badge: 'anime',
+            title: 'Bounty Hunter'
+        }, {
+            id: 5,
+            name: 'Yor Forger',
+            series: 'Spy × Family',
+            emoji: '🗡️',
+            description: 'A deadly assassin who poses as a loving wife and mother, balancing murder and domestic bliss.',
+            tags: ['Slice of Life', 'Action', 'Comedy'],
+            category: 'slice-of-life',
+            badge: 'anime',
+            title: 'Thorn Princess'
+        }, {
+            id: 6,
+            name: 'Gojo Satoru',
+            series: 'Jujutsu Kaisen',
+            emoji: '👁️',
+            description: 'The strongest sorcerer alive, with limitless cursed energy and an unshakeable confidence.',
+            tags: ['Shonen', 'Supernatural', 'Action'],
+            category: 'shonen',
+            badge: 'anime',
+            title: 'Honored One'
+        }, {
+            id: 7,
+            name: 'Monkey D. Luffy',
+            series: 'One Piece',
+            emoji: '🏴‍☠️',
+            description: 'The rubber-bodied pirate captain who dreams of becoming the King of the Pirates.',
+            tags: ['Shonen', 'Adventure', 'Pirate'],
+            category: 'shonen',
+            badge: 'anime',
+            title: 'Captain'
+        }, {
+            id: 8,
+            name: 'Denji',
+            series: 'Chainsaw Man',
+            emoji: '⛓️',
+            description: 'A devil-hunting teen who merges with his pet devil to become the Chainsaw Man.',
+            tags: ['Shonen', 'Gore', 'Action'],
+            category: 'shonen',
+            badge: 'manga',
+            title: 'Chainsaw Devil'
+        }, {
+            id: 9,
+            name: 'Violet Evergarden',
+            series: 'Violet Evergarden',
+            emoji: '✉️',
+            description: 'A former soldier turned Auto Memory Doll, writing letters to convey emotions she never learned.',
+            tags: ['Slice of Life', 'Drama', 'Romance'],
+            category: 'slice-of-life',
+            badge: 'anime',
+            title: 'Doll'
+        }, {
+            id: 10,
+            name: 'Mob (Shigeo Kageyama)',
+            series: 'Mob Psycho 100',
+            emoji: '🧠',
+            description: 'An average middle schooler with immense psychic power, trying to live a normal life.',
+            tags: ['Seinen', 'Supernatural', 'Comedy'],
+            category: 'seinen',
+            badge: 'anime',
+            title: 'Esper'
+        }, {
+            id: 11,
+            name: 'Rimuru Tempest',
+            series: 'That Time I Got Reincarnated as a Slime',
+            emoji: '🟦',
+            description: 'A reincarnated slime who builds a nation of monsters with his unique skills and charisma.',
+            tags: ['Fantasy', 'Isekai', 'Adventure'],
+            category: 'fantasy',
+            badge: 'anime',
+            title: 'Ruler'
+        }, {
+            id: 12,
+            name: 'Motoko Kusanagi',
+            series: 'Ghost in the Shell',
+            emoji: '💻',
+            description: 'A cyborg public-security agent who questions her own humanity in a hyper-connected world.',
+            tags: ['Sci-Fi', 'Cyberpunk', 'Philosophical'],
+            category: 'sci-fi',
+            badge: 'anime',
+            title: 'Major'
+        }];
+
+        // ============================================================
+        //  STATE
+        // ============================================================
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+        const grid = document.getElementById('characterGrid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const charCountEl = document.getElementById('charCount');
+
+        // ============================================================
+        //  RENDER
+        // ============================================================
+        function render() {
+            const filtered = characters.filter(char => {
+                const matchesFilter = currentFilter === 'all' || char.category === currentFilter;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch =
+                    char.name.toLowerCase().includes(q) ||
+                    char.series.toLowerCase().includes(q) ||
+                    char.tags.some(t => t.toLowerCase().includes(q)) ||
+                    char.description.toLowerCase().includes(q);
+                return matchesFilter && (q === '' || matchesSearch);
+            });
+
+            // update count
+            charCountEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-ghost"></i>
+                            <h3>No characters found</h3>
+                            <p>Try adjusting your filter or search terms.</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(char => `
+                    <div class="card" data-id="${char.id}">
+                        <div class="card-image">
+                            <span class="char-emoji">${char.emoji}</span>
+                            <span class="card-badge ${char.badge}">${char.badge}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="name">
+                                ${char.name}
+                                ${char.title ? `<span class="title-tag">${char.title}</span>` : ''}
+                            </div>
+                            <div class="series"><i class="fas fa-film"></i>${char.series}</div>
+                            <p class="description">${char.description}</p>
+                            <div class="card-footer">
+                                <div class="tags">
+                                    ${char.tags.map(t => `<span>${t}</span>`).join('')}
+                                </div>
+                                <button class="fav-btn" data-id="${char.id}" aria-label="Favorite">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            // attach fav listeners
+            document.querySelectorAll('.fav-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const icon = this.querySelector('i');
+                    icon.classList.toggle('far');
+                    icon.classList.toggle('fas');
+                    this.classList.toggle('liked');
+                });
+            });
+        }
+
+        // ============================================================
+        //  FILTER + SEARCH
+        // ============================================================
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                render();
+            });
+        });
+
+        function handleSearch() {
+            searchQuery = searchInput.value;
+            render();
+        }
+
+        searchInput.addEventListener('input', handleSearch);
+        searchBtn.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        // ============================================================
+        //  INIT
+        // ============================================================
+        render();
+    </script>
+
+</body>
+</html>
